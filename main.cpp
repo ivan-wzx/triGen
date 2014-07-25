@@ -92,7 +92,7 @@ static void Keyboard(unsigned char Key, int x, int y)
             SceneType = !SceneType;
             break;
         
-        case 'o' :
+        /*case 'o' :
         {
             if (!simpleTriangulation){
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, IBO);
@@ -106,7 +106,7 @@ static void Keyboard(unsigned char Key, int x, int y)
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
                 simpleTriangulation = !simpleTriangulation;
             }
-        }
+        }*/
     }
 }
 
@@ -210,7 +210,7 @@ static void CreateIndexBuffer(const char *indexfilename, const char *indexfilena
     std::cout << "Indices #: " << Indices.size()/3 << std::endl;
     openfile.close();
     
-    Indices_simple.clear();
+    /*Indices_simple.clear();
     openfile.open(indexfilename2);
     if (!openfile.is_open()) {
         std::cerr << "cannot open file " << indexfilename2 << std::endl;
@@ -221,12 +221,13 @@ static void CreateIndexBuffer(const char *indexfilename, const char *indexfilena
         Indices_simple.push_back(in);
     }
     std::cout << "Indices 2#: " << Indices_simple.size()/3 << std::endl;
-    openfile.close();
+    openfile.close();*/
     
     glGenBuffers(1, &IBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, IBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, Indices.size()*sizeof(unsigned int), &Indices[0], GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    
 }
 
 static void AddShader(GLuint ShaderProgram, const char* pShaderText, GLenum ShaderType)
@@ -314,11 +315,11 @@ static void free_resources()
 int main(int argc, char** argv) {
 
     SceneType = 1; // Point Cloud - 0 ; Triangle mesh - 1
-    const char* filename1 = "000002_10L_seg_disparity_pc.txt";
-    const char* filename2 = "000002_10L_seg_disparity_color.txt";
-    const char* filename3 = "000002_10L_seg_disparity_indices.txt";
+    const char* filename1 = "0000000008L_seg_disparity_pc.txt";
+    const char* filename2 = "0000000008L_seg_disparity_color.txt";
+    const char* filename3 = "0000000008L_seg_disparity_indices.txt";
     const char* filename4 = "000002_10L_seg_disparity_indices_simple.txt";
-    modelRotateX = 0.0; modelRotateY = 0.0; modelRotateZ = 180.0; 
+    modelRotateX = 0.0; modelRotateY = 0.0; modelRotateZ = 0.0; //180.0; 
     
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
