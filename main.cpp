@@ -32,6 +32,11 @@ GLuint VBO, IBO, vbo_colors;
 GLuint gWVPLocation;
 GLint attribute_coord2d, attribute_v_color;
 
+// for rendering laser point
+//GLuint LASER_VBO;
+//std::vector<glm::vec3> laser_points;
+int laserNo;
+
 Camera ControlCamera;
 float modelRotateX, modelRotateY, modelRotateZ;
 int SceneType;
@@ -70,22 +75,22 @@ static void Keyboard(unsigned char Key, int x, int y)
 {
     switch (Key) {
         case 'z':
-            modelRotateX += 1.0;
+            modelRotateX += 2.0;
             break;
         case 'a':
-            modelRotateX -= 1.0;
+            modelRotateX -= 2.0;
             break;
         case 'x':
-            modelRotateY += 1.0;
+            modelRotateY += 2.0;
             break;
         case 's':
-            modelRotateY -= 1.0;            
+            modelRotateY -= 2.0;            
             break;
         case 'c':
-            modelRotateZ += 1.0;
+            modelRotateZ += 2.0;
             break;   
         case 'd':
-            modelRotateZ -= 1.0;
+            modelRotateZ -= 2.0;
             break;
             
         case 'p' :
@@ -168,6 +173,11 @@ static void CreateVertexBuffer(const char *colorfilename)
             GL_STATIC_DRAW);  // GL_STATIC_DRAW - indicates will not write to this buffer often, GPU should keep a copy in memory. 
                               // If data changes once per frame or more often, could use GL_DYNAMIC_DRAW or GL_STREAM_DRAW.
 
+    // Created the vertices buffer for rendering laser point
+    //glGenBuffers(1, &LASER_VBO);
+    //glBindBuffer(GL_ARRAY_BUFFER, LASER_VBO);
+    //glBufferData(GL_ARRAY_BUFFER, laser_points.size()*sizeof(glm::vec3), &laser_points[0], GL_STATIC_DRAW);
+    
     // Create the color buffer and attach to the attribute
     Colors.clear();
     ifstream openfile(colorfilename);
@@ -182,6 +192,11 @@ static void CreateVertexBuffer(const char *colorfilename)
     }
     std::cout << "Colors #: " << Colors.size() << std::endl;
     openfile.close();
+    // Added the color for laser points
+    for (int i=0; i<laserNo; i++) {
+        Colors.push_back(glm::vec3(1,0,0));        
+    }
+    
     glGenBuffers(1, &vbo_colors);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_colors);
     glBufferData(GL_ARRAY_BUFFER, Colors.size()*sizeof(glm::vec3), &Colors[0], GL_STATIC_DRAW);
@@ -362,7 +377,7 @@ int main(int argc, char** argv) {
         if (y<miny) miny=y;
         if (z<minz) minz=z;
     }
-    float ratioz=100.0/(maxz-minz);
+    /*float ratioz=100.0/(maxz-minz);
     float ratiox=ratioz, ratioy=ratioz;
     for (int i=0; i<Vertices.size(); i++) {
         Vertices[i].x -= minx; Vertices[i].x *= ratiox;
@@ -375,8 +390,23 @@ int main(int argc, char** argv) {
         Vertices[i].x -= centerx;
         Vertices[i].y -= centery;
         Vertices[i].z -= centerz;
-    }
+    }*/
     std::cout << "Vertices #: " << Vertices.size() << std::endl;
+    openfile.close();
+    
+    /* Readin the laser point data */
+    //laser_points.clear();
+    laserNo = 0;
+    openfile.open("/home-nfs/zwu14/Documents/auto-eval/rayTra/cproj/lasercam_0000000008.txt");
+    while (!openfile.eof()) {
+        openfile >> x >> y >> z;
+        if (! (x==0 && y==0 && z==0) ){
+            //Vertices.push_back(glm::vec3((x*100-minx)*ratiox-centerx,(y*100-miny)*ratioy-centery,(z*100-minz)*ratioz-centerz));
+            Vertices.push_back(glm::vec3(x,y,z));
+            laserNo++;
+        }
+    }
+    std::cout << "laser points #: " << laserNo << std::endl;
     openfile.close();
     
     switch (SceneType) {

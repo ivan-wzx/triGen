@@ -22,7 +22,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "camera.h"
 
-const static float StepScale = 0.1f;
+const static float StepScale = 1.0f;
 const static float RotateStep = 0.5f;
 
 Camera::Camera()
