@@ -53,6 +53,10 @@ public:
         m_rotateInfo.z = RotateZ;
     }
 
+    void Model(mat4 object) {
+        model_trans = object;
+    }
+    
     void SetPerspectiveProj(float FOV, float Width, float Height, float zNear, float zFar)
     {
         m_persProj.FOV    = FOV;
@@ -70,6 +74,7 @@ public:
     }
 
     const mat4* GetTrans();
+    mat4 GetMVTrans();
 
 private:
     vec3 m_scale;
@@ -90,6 +95,7 @@ private:
         vec3 Up;
     } m_camera;
 
+    mat4 model_trans;
     mat4 m_transformation;
 };
 

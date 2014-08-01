@@ -71,9 +71,25 @@ const mat4* Pipeline::GetTrans()
     PersProjTrans = glm::perspective(m_persProj.FOV, 1.0f*m_persProj.Width/m_persProj.Height, m_persProj.zNear, m_persProj.zFar);
     //PersProjTrans = InitPersProjTransform(m_persProj.FOV, m_persProj.Width, m_persProj.Height, m_persProj.zNear, m_persProj.zFar);
 
-    m_transformation = PersProjTrans * view * TranslationTrans * RotateTrans * ScaleTrans;
+    m_transformation = PersProjTrans * view * TranslationTrans * RotateTrans * model_trans * ScaleTrans;
     //m_transformation = PersProjTrans * CameraRotateTrans * CameraTranslationTrans * TranslationTrans * RotateTrans * ScaleTrans;
     return &m_transformation;
 }
 
+mat4 Pipeline::GetMVTrans()
+{
+    mat4 ScaleTrans, RotateTrans, TranslationTrans, CameraTranslationTrans, CameraRotateTrans, PersProjTrans;
 
+    ScaleTrans = glm::scale(glm::mat4(1.0f), m_scale);
+    RotateTrans = glm::rotate(glm::mat4(1.0f), m_rotateInfo.z, vec3(0,0,1)) *
+                    glm::rotate(glm::mat4(1.0f), m_rotateInfo.y, vec3(0,1,0)) *
+                        glm::rotate(glm::mat4(1.0f), m_rotateInfo.x, vec3(1,0,0)); 
+    TranslationTrans = glm::translate(glm::mat4(1.0f), m_worldPos);
+    //CameraTranslationTrans = glm::translate(glm::mat4(1.0f), m_camera.Pos);
+    //CameraRotateTrans = InitCameraTransform(m_camera.Target, m_camera.Up);
+    mat4 view = glm::lookAt(m_camera.Pos, m_camera.Pos + m_camera.Target, m_camera.Up); //lookAt(glm::vec3(0.0, 2.0, 0.0), glm::vec3(0.0, 0.0, -4.0), glm::vec3(0.0, 1.0, 0.0));
+
+    mat4 MV_transformation = view * TranslationTrans * RotateTrans * model_trans * ScaleTrans;
+    //m_transformation = PersProjTrans * CameraRotateTrans * CameraTranslationTrans * TranslationTrans * RotateTrans * ScaleTrans;
+    return MV_transformation;
+}
