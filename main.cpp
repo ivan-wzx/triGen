@@ -270,7 +270,7 @@ static void CreateVertexBuffer(const char *colorfilename, const char *laserfilen
     //}
     openfile.close();
     for (int i = 0; i < laserNo; i++) {
-        Colors.push_back(glm::vec3(1,0,0)); //point_distance[i]/1.0, 0, 1));
+        Colors.push_back(glm::vec3(1, 0, 0)); //point_distance[i]/1.0, 0, 1));
     }
     for (int i = 0; i < laserNo; i++) {
         Colors.push_back(glm::vec3(1, 1, 0));
@@ -405,10 +405,10 @@ static void free_resources() {
 int main(int argc, char** argv) {
 
     SceneType = 1; // Point Cloud - 0 ; Triangle mesh - 1
-    const char* filename1 = "sample_data/000219_cropped_seg_disparity_pc.txt"; //left_seg_disparity_pc.txt";
-    const char* filename2 = "sample_data/000219_cropped_seg_disparity_color.txt"; //"left_seg_disparity_color.txt";
-    const char* filename3 = "sample_data/000219_cropped_seg_disparity_indices.txt"; //"left_seg_disparity_indices.txt";
-    const char* filename4 = "left_seg_disparity_V_rgb.txt";
+    const char* filename1 = "sample_data/000335_seg_disparity_pc.txt"; //left_seg_disparity_pc.txt";
+    const char* filename2 = "sample_data/000335_seg_disparity_color.txt"; //"left_seg_disparity_color.txt";
+    const char* filename3 = "sample_data/000335_seg_disparity_indices.txt"; //"left_seg_disparity_indices.txt";
+    const char* filename4 = "";
     const char* lasercamfile = "/home-nfs/zwu14/Documents/auto-eval/rayTra/cproj/bin/lasercam_000219.txt";
     const char* raytracefile = "/home-nfs/zwu14/Documents/auto-eval/rayTra/cproj/bin/raytrace_000219.txt";
     modelRotateX = 0.0;
@@ -485,25 +485,29 @@ int main(int argc, char** argv) {
     laserNo = 0;
     openfile.open(lasercamfile);
     openfile2.open(raytracefile);
-    while (!openfile.eof()) {
-        openfile >> x >> y >> z;
-        //openfile2 >> x2 >> y2 >> z2;
-        if (!(x == 0 && y == 0 && z == 0)) {
-            Vertices.push_back(glm::vec3(x, y, z));
-            //laser_points.push_back(glm::vec3(x2, y2, z2));
-            //point_distance.push_back(std::sqrt((x2-x)*(x2-x)+(y2-y)*(y2-y)+(z2-z)*(z2-z)));
-            laserNo++;
+    if (openfile.is_open()) {
+        while (!openfile.eof()) {
+            openfile >> x >> y >> z;
+            //openfile2 >> x2 >> y2 >> z2;
+            if (!(x == 0 && y == 0 && z == 0)) {
+                Vertices.push_back(glm::vec3(x, y, z));
+                //laser_points.push_back(glm::vec3(x2, y2, z2));
+                //point_distance.push_back(std::sqrt((x2-x)*(x2-x)+(y2-y)*(y2-y)+(z2-z)*(z2-z)));
+                laserNo++;
+            }
         }
+        std::cout << "laser points #: " << laserNo << std::endl;
+        openfile.close();
     }
-    std::cout << "laser points #: " << laserNo << std::endl;
-    openfile.close();
-    while (!openfile2.eof()) {
-        openfile2 >> x >> y >> z;
-        if (!(x == 0 && y == 0 && z == 0)) {
-            Vertices.push_back(glm::vec3(x, y, z));
+    if (openfile2.is_open()) {
+        while (!openfile2.eof()) {
+            openfile2 >> x >> y >> z;
+            if (!(x == 0 && y == 0 && z == 0)) {
+                Vertices.push_back(glm::vec3(x, y, z));
+            }
         }
-    }  
-    openfile2.close();
+        openfile2.close();
+    }
 
     switch (SceneType) {
             //case 0 : {
