@@ -25,8 +25,8 @@ using namespace std;
 const char* pVSFileName = "shader.vs";
 const char* pFSFileName = "shader.fs";
 
-#define WINDOW_WIDTH 1024
-#define WINDOW_HEIGHT 768
+#define WINDOW_WIDTH 1600
+#define WINDOW_HEIGHT 848
 
 GLuint ShaderProgram;
 GLuint VBO, IBO, vbo_colors;
@@ -35,7 +35,8 @@ GLint attribute_coord2d, attribute_v_color;
 
 // for rendering laser point
 //GLuint LASER_VBO;
-//std::vector<glm::vec3> laser_points;
+std::vector<glm::vec3> laser_points;
+std::vector<float> point_distance;
 int laserNo;
 
 Camera ControlCamera;
@@ -82,7 +83,7 @@ glm::vec3 get_arcball_vector(int x, int y) {
     P.y = -P.y;
     float OP_squared = P.x * P.x + P.y * P.y;
     if (OP_squared <= 1 * 1)
-        P.z = sqrt(1 * 1 - OP_squared); // Pythagore
+        P.z = std::sqrt(1 * 1 - OP_squared); // Pythagore
     else
         P = glm::normalize(P); // nearest point
     return P;
@@ -158,7 +159,7 @@ static void RenderScene() {
     Pipeline p;
     p.Rotate(modelRotateX, modelRotateY, modelRotateZ);
     p.Model(object2world);
-    p.WorldPos(0.0f, 1.5f, 15.0f);
+    p.WorldPos(0.0f, 0.0f, 0.0f); //1.5f, 15.0f);
     p.SetCamera(ControlCamera.GetPos(), ControlCamera.GetTarget(), ControlCamera.GetUp());
     p.SetPerspectiveProj(45.0f, WINDOW_WIDTH, WINDOW_HEIGHT, 0.1f, 100.0f);
     glUniformMatrix4fv(gWVPLocation, 1, GL_FALSE, (const GLfloat*) p.GetTrans());
@@ -257,11 +258,11 @@ static void CreateVertexBuffer(const char *colorfilename, const char *laserfilen
     openfile.close();
 
     // Add the color for laser points
-    openfile.open(laserfilename);
-    if (!openfile.is_open()) {
-        std::cerr << "cannot open file " << laserfilename << std::endl;
-        return;
-    }
+    //openfile.open(laserfilename);
+    //if (!openfile.is_open()) {
+    //    std::cerr << "cannot open file " << laserfilename << std::endl;
+    //    return;
+    //}
     //while (!openfile.eof()) {
     //    openfile >> x >> y >> z;
     //    if (!(x==0 && y==0 && z==0))
@@ -269,7 +270,7 @@ static void CreateVertexBuffer(const char *colorfilename, const char *laserfilen
     //}
     openfile.close();
     for (int i = 0; i < laserNo; i++) {
-        Colors.push_back(glm::vec3(1, 0, 0));
+        Colors.push_back(glm::vec3(1,0,0)); //point_distance[i]/1.0, 0, 1));
     }
     for (int i = 0; i < laserNo; i++) {
         Colors.push_back(glm::vec3(1, 1, 0));
@@ -404,12 +405,12 @@ static void free_resources() {
 int main(int argc, char** argv) {
 
     SceneType = 1; // Point Cloud - 0 ; Triangle mesh - 1
-    const char* filename1 = "left_seg_disparity_pc.txt";
-    const char* filename2 = "left_seg_disparity_color.txt";
-    const char* filename3 = "left_seg_disparity_indices.txt";
+    const char* filename1 = "sample_data/000219_cropped_seg_disparity_pc.txt"; //left_seg_disparity_pc.txt";
+    const char* filename2 = "sample_data/000219_cropped_seg_disparity_color.txt"; //"left_seg_disparity_color.txt";
+    const char* filename3 = "sample_data/000219_cropped_seg_disparity_indices.txt"; //"left_seg_disparity_indices.txt";
     const char* filename4 = "left_seg_disparity_V_rgb.txt";
-    const char* lasercamfile = "/home/ivan/Documents/rayCast/cproj/bin/lasercam_cropped.txt";
-    const char* raytracefile = "/home/ivan/Documents/rayCast/cproj/bin/raytrace_cropped.txt";
+    const char* lasercamfile = "/home-nfs/zwu14/Documents/auto-eval/rayTra/cproj/bin/lasercam_000219.txt";
+    const char* raytracefile = "/home-nfs/zwu14/Documents/auto-eval/rayTra/cproj/bin/raytrace_000219.txt";
     modelRotateX = 0.0;
     modelRotateY = 0.0;
     modelRotateZ = 180.0;
@@ -442,11 +443,12 @@ int main(int argc, char** argv) {
 
     // De-centroid the point cloud and normalize for better rendering
     Vertices.clear();
-    ifstream openfile(filename1);
+    ifstream openfile(filename1), openfile2;
     if (!openfile.is_open()) {
         std::cerr << "cannot open file " << filename1 << std::endl;
     }
     float x, y, z;
+    float x2, y2, z2;
     float centerx = 0.0f, centery = 0.0f, centerz = 0.0f;
     float maxx = FLT_MIN, maxy = FLT_MIN, maxz = FLT_MIN;
     float minx = FLT_MAX, miny = FLT_MAX, minz = FLT_MAX;
@@ -478,27 +480,30 @@ int main(int argc, char** argv) {
     openfile.close();
 
     /* Readin the laser point data */
-    //laser_points.clear();
+    laser_points.clear();
+    point_distance.clear();
     laserNo = 0;
     openfile.open(lasercamfile);
+    openfile2.open(raytracefile);
     while (!openfile.eof()) {
         openfile >> x >> y >> z;
+        //openfile2 >> x2 >> y2 >> z2;
         if (!(x == 0 && y == 0 && z == 0)) {
             Vertices.push_back(glm::vec3(x, y, z));
+            //laser_points.push_back(glm::vec3(x2, y2, z2));
+            //point_distance.push_back(std::sqrt((x2-x)*(x2-x)+(y2-y)*(y2-y)+(z2-z)*(z2-z)));
             laserNo++;
         }
     }
     std::cout << "laser points #: " << laserNo << std::endl;
     openfile.close();
-
-    openfile.open(raytracefile);
-    while (!openfile.eof()) {
-        openfile >> x >> y >> z;
+    while (!openfile2.eof()) {
+        openfile2 >> x >> y >> z;
         if (!(x == 0 && y == 0 && z == 0)) {
             Vertices.push_back(glm::vec3(x, y, z));
         }
-    }
-    openfile.close();
+    }  
+    openfile2.close();
 
     switch (SceneType) {
             //case 0 : {
